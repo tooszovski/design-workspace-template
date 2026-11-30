@@ -98,3 +98,7 @@ SpecsMissing: [...]
 - workflows/team-dispatch.spec.md — how to launch
 - workflows/decision-gates.spec.md — Tier 2
 - workflows/handoff-quality.spec.md — gates after review
+
+## Task metrics
+
+Перед verdict записать в checkpoint reviewed_commit_sha, actor, assessed_at, method, evidence и verdict по `workflows/task-metrics.spec.md`. Каждый AC оценить отдельно; ограниченный review оставляет acceptance unknown. Source support и freshness оценить независимо. Передать snapshot в итоговый task record без повышения verdict.

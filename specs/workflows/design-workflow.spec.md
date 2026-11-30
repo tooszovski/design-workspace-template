@@ -99,3 +99,7 @@ Steps 0 → 5 → 6 → 9. Clarify, structure, the states contract, critique, an
 - workflows/review-pipeline.spec.md — review
 - workflows/handoff-quality.spec.md — handoff gates
 - workflows/decision-gates.spec.md — where to stop
+
+## Task metrics
+
+Добавить snapshot по `per-task/TASK-METRICS-TEMPLATE.md` при первом действии, handoff и review. Перед финальной записью применить `workflows/task-metrics.spec.md`. Место: путь <PER_TASK_SPEC_LOCATION> пока не настроен; не создавать task records и не угадывать путь. Не восстанавливать старую telemetry по памяти. Для архива post-merge события вести в новой связанной задаче.

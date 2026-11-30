@@ -122,3 +122,10 @@ A worked end-to-end example lives in `bootstrap/examples/`.
 | `HANDOFF` | domain/handoff |
 | `DESIGN_DRIFT`, `TOKEN_DRIFT` | workflows/drift-check, domain/tokens-export |
 | `CRITIQUE` | workflows/critique |
+
+## Task metrics
+
+| Path | Purpose |
+|---|---|
+| workflows/task-metrics.spec.md | quick, standard, full — task quality, telemetry provenance, support/freshness |
+| per-task/TASK-METRICS-TEMPLATE.md | schema_version 1, YAML-блок для существующих журналов |

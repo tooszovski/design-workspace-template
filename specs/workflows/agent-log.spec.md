@@ -97,3 +97,7 @@ Both files live in `<PER_TASK_SPEC_LOCATION>/<task-id>/`. The cross-task journal
 - core/vault-contract.spec.md — DONE as a signal
 - workflows/checkpoint.spec.md — intermediate checkpoints
 - workflows/team-dispatch.spec.md — lean return
+
+## Task metrics
+
+В итоговом agent-log обязателен раздел Task metrics со snapshot по `per-task/TASK-METRICS-TEMPLATE.md` и `workflows/task-metrics.spec.md`. Ссылки на исходный worklog, reviewer evidence и источник telemetry обязательны. Нет данных — null/unknown и причина. Review pass, acceptance и merge учитываются независимо. путь <PER_TASK_SPEC_LOCATION> пока не настроен; не создавать task records и не угадывать путь.

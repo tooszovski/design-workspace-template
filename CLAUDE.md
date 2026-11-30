@@ -172,3 +172,7 @@ This workspace was built from the `design-workspace-template`. After cloning:
 6. Optionally copy `.claude/settings.local.json.example` → `.claude/settings.local.json`.
 7. Open the workspace `README.md` — it holds the step-by-step guide and the full placeholder table.
 8. Point the `template` remote at this template (`git remote add template git@github.com:tooszovski/design-workspace-template.git`), write `.template-sync` (`sha=<template commit> date=<today>`), and start `docs/template-sync.md` per `specs/workflows/template-sync.spec.md`.
+
+## Task metrics
+
+Контракт: `specs/workflows/task-metrics.spec.md`; форма: `specs/per-task/TASK-METRICS-TEMPLATE.md`. Метрики вести в существующих журналах: путь <PER_TASK_SPEC_LOCATION> пока не настроен; не создавать task records и не угадывать путь. Первый snapshot — при старте, следующие — при handoff/review, итог — при финальной записи. Review, acceptance и merge раздельны; missing verdict = unknown. Локальные gates не меняются.
