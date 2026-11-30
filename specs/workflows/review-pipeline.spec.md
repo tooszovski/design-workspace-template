@@ -40,6 +40,17 @@ Standard and Full reviewers are launched in **one message** with several `Agent`
 
 Zone overlap is deliberately minimal: duplicate findings from three reviewers are noise.
 
+## Reviewer level by diff type
+
+Model levels and model names are in `~/git/agent-memory/rules/agent-common-rules.md` §1. Do not copy that table here. Choose the lowest level that can handle the diff.
+
+| Diff type | Reviewer level |
+|---|---|
+| Ordinary design work: one screen or flow, states, layout, copy, accessibility checks, annotations | 2 |
+| Architecture of the design system (new component family, token structure, variable modes, library split), security and privacy (credentials, sessions, personal or financial data on screen), a change to the handoff contract, a change across more than one file or library | 4 |
+
+Do not send a routine task to level 4. Level 4 reviews and analyses; it does not edit the design.
+
 ## The pass criterion
 
 | Severity | Requirement |

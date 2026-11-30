@@ -19,7 +19,8 @@ It wraps the design process in agent scaffolding: design-system rules as executa
 ├── scripts/
 │   ├── setup-tools.sh              — environment check: Claude Code, node, Figma MCP
 │   ├── init.sh                     — shell setup wizard (alternative to /design.init)
-│   └── validate-specs.sh           — validates frontmatter, cross-refs, placeholders
+│   ├── validate-specs.sh           — validates frontmatter, cross-refs, placeholders
+│   └── brief-run.sh                — runs a brief through codex exec / claude -p by the common-rules template: brief check, done-log, LIMIT on a usage limit
 ├── .claude/
 │   ├── commands/                   — /design.init · audit · handoff · tokens · drift · critique · /template-sync
 │   ├── agents/                     — design-lead · figma-analyst · handoff-author + 3 reviewers
