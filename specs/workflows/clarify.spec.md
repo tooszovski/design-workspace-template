@@ -26,6 +26,10 @@ Only what **changes the design** and is **absent from the sources of truth** (`c
 
 **A question the designer could answer themselves is not a question — it is handing the decision away.** Those decisions get made and recorded in a DDR.
 
+## An assumption does not add a server or product rule
+
+A duration, limit, threshold, or selection rule that belongs to the server or the product is not taken as an assumption from an example in a guide or in the AC. If the requirements do not set the value, it is a question. Until the answer comes, the design shows the value as "from the response" or "from configuration", not as a fixed number (S-22, `workflows/critique.spec.md` §6).
+
 ## Format
 
 ```markdown
