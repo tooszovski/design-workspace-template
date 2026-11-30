@@ -29,6 +29,8 @@ If the requirements answer everything, write `— CLARIFY: not required` in the 
 
 **Accessibility and privacy.** If the screen shows sensitive data or introduces an interactive pattern new to the product, start `a11y-privacy.md` from `per-task/A11Y-PRIVACY-CHECKLIST.md` here and finish it before step 7.
 
+**Numbers in examples are sample data.** Durations, amounts, limits, and thresholds in the examples of the requirements check behavior; they do not set a value. If the product or the server supplies the value, the spec says "value from the response" or "value from configuration", and the example is marked as sample data. The value for the case where none is supplied is a separate requirement (S-22, `workflows/critique.spec.md` §6).
+
 Output: `spec.md` per `per-task/DESIGN-TASK-TEMPLATE.spec.md` with status `approved`.
 
 ## Step 2 — Context

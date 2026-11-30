@@ -1,7 +1,7 @@
 ---
 name: critique
 layer: workflow
-purpose: Design critique — what to examine, the text check S-17..S-20 for design docs and UI copy, finding format, distinguishing critique from taste
+purpose: Design critique — what to examine, the text check S-17..S-20 and S-22 for design docs and UI copy, finding format, distinguishing critique from taste
 applies_to:
   task_keywords: ["critique", "design review", "walkthrough", "slop", "anti-slop"]
   loaded_for_modes: ["standard", "full"]
@@ -43,7 +43,7 @@ Critique asks whether the **design solves the problem**, not whether it is likea
 - Can an engineer assemble this from existing components?
 - What here is expensive, and is there a cheaper alternative with the same result?
 
-### 6. Text (anti-slop S-17..S-20)
+### 6. Text (anti-slop S-17..S-20, S-22)
 
 Applies to `spec.md`, DDRs, `epic.md`, `handoff.md`, `critique.md`, and the UI copy on the screen. Each sign is a defect until justified in one line in `agent-log.md`: the code, the file or frame, why it has to stay. The design lead checks the documents; `reviewer-ux-copy` checks the UI copy in its own pass. There is no separate slop reviewer.
 
@@ -53,6 +53,7 @@ Applies to `spec.md`, DDRs, `epic.md`, `handoff.md`, `critique.md`, and the UI c
 | S-18 | A claim without evidence: "clear", "intuitive", "accessible", "consistent" with no measurement, research link, or reference to a rule | review; a11y claims need the recorded contrast numbers |
 | S-19 | Emoji, exclamations, promotional tone in UI copy and public text (handoff, release notes, store text). In workspace specs only the ✅/❌ marks on "do / don't" examples and the `🚧` / `✅` layer and page markers from `core/naming.spec.md` are allowed | grep for emoji, review |
 | S-20 | Text diverging from the design: the spec or handoff describes a frame, state, component, or token that is not in Figma | review, node check against the fresh export |
+| S-22 | A number from an example became a requirement: a duration, limit, threshold, or size that appears in the spec or handoff only as an example value is written as a fixed token or constant, although the product or the server sets it | review, check against the requirement and the source of the value |
 
 Finding code: `COPY` for UI copy, `HANDOFF` for the handoff, `CRITIQUE` for other documents, with the sign number in the first line (`COPY: S-18 …`).
 

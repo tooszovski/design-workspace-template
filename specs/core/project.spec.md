@@ -48,6 +48,8 @@ A task is closed when **all** of the following hold:
 - [ ] Breakpoints for `<PLATFORMS>` are covered (`domain/layout.spec.md`)
 - [ ] UX copy is proofread, terms come from the glossary (`domain/ux-writing.spec.md`)
 - [ ] The handoff spec is written and self-sufficient (`domain/handoff.spec.md`)
+- [ ] Privacy: if the screen touches personal, financial, health, or credential data, `a11y-privacy.md` per `per-task/A11Y-PRIVACY-CHECKLIST.md` is in the task folder. Without it the task is not closed
+- [ ] DDR and documents: if the task changes a decision from a DDR or a behavior that the spec or handoff describes, the new DDR (`supersedes:`) and the documents are updated in the same task (S-20). A rejected or replaced variant is removed from the file, not left as a dead frame
 - [ ] The prototype covers the main happy path (if the task calls for one)
 - [ ] `worklog.md` is closed with a `— DONE: ...` line
 - [ ] The task is moved to `<TRACKER_TESTING_STATUS>` in `<TRACKER_NAME>`

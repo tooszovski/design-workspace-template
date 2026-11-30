@@ -36,7 +36,7 @@ If the commit touches the scaffolding, the `Upstream` lines exist (G7, `workflow
 - **Constitution spot-check** against `core/project.spec.md §1`: no hardcoded values, no detached copies of components, realistic content, one primary action, terms from the glossary.
 - **Public DS surface.** No unrecorded change to a public component or a semantic variable. A breaking change has a DDR, a version bump, and a consumer list (`workflows/versioning.spec.md`).
 - **Links resolve.** Referenced DDRs exist and are not `superseded`. Links in `spec.md`, `handoff.md`, and `epic.md` are not broken, checked by grep.
-- **Text passes critique §Text** (`workflows/critique.spec.md`): S-17..S-20 in the spec, DDRs, handoff, and UI copy.
+- **Text passes critique §Text** (`workflows/critique.spec.md`): S-17..S-20 and S-22 in the spec, DDRs, handoff, and UI copy.
 - **agent-log.** The task's `agent-log.md` exists (`workflows/agent-log.spec.md`).
 - **Everything ran in this session.** Each item above was checked in the current session, not "remembered from yesterday".
 

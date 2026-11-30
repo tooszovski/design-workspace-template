@@ -60,7 +60,7 @@ Mark sensitive regions with a `spec:sensitive` layer so the handoff carries them
 
 ### B1. Inventory
 
-Which fields on this screen are sensitive: card or account numbers, balances, documents, phone, email, address, health data, one-time codes, passwords, message contents, location. One line each.
+Which fields on this screen are sensitive: card or account numbers, balances, documents, phone, email, address, health data, one-time codes, passwords, message contents, location. Client identifiers (customer id, contract number, phone) are personal data too: the screen shows them masked or hashed unless the requirements demand the full value. One line each.
 
 ### B2. App switcher and backgrounding
 

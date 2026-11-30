@@ -60,7 +60,7 @@ schema_version: 2
 | anti-patterns | workflows/anti-patterns.spec.md | quick, standard, full |
 | clarify | workflows/clarify.spec.md | standard, full — question batch, drift guard |
 | research | workflows/research.spec.md | standard, full — primary sources (HIG, SF Symbols, Material, WCAG) before a pre-spec or DDR: confirmed / needs verification / refuted, plus outdated claims |
-| critique | workflows/critique.spec.md | standard, full — design critique, text signs S-17..S-20 in design docs and UI copy |
+| critique | workflows/critique.spec.md | standard, full — design critique, text signs S-17..S-20 and S-22 in design docs and UI copy |
 | handoff-quality | workflows/handoff-quality.spec.md | standard, full — gates G1-G7 (G7 for scaffolding changes) |
 | drift-check | workflows/drift-check.spec.md | standard, full (plus trigger: accepting an implementation) |
 | team-dispatch | workflows/team-dispatch.spec.md | standard, full — roster, model routing, lean return, inbox drain, crash recovery |
