@@ -16,24 +16,29 @@ It wraps the design process in agent scaffolding: design-system rules as executa
 ├── .mcp.json.example               — Figma MCP config
 ├── .template-sync                  — upstream commit last reconciled against
 ├── docs/template-sync.md           — template sync journal: to send, sent upstream, down
+├── docs/assumptions.md             — assumptions log (search, assumption, question)
 ├── scripts/
 │   ├── setup-tools.sh              — environment check: Claude Code, node, Figma MCP
 │   ├── init.sh                     — shell setup wizard (alternative to /design.init)
-│   └── validate-specs.sh           — validates frontmatter, cross-refs, placeholders
+│   ├── validate-specs.sh           — validates frontmatter, cross-refs, placeholders
+│   ├── validate-skills.sh          — validates skills, agents, CLAUDE.md size
+│   ├── test-push-guard.sh          — tests of the push guard hook
+│   ├── vault-mirror.sh             — read-only copy of specs/ in the vault
+│   └── brief-run.sh                — one brief through codex exec or claude -p
 ├── .claude/
-│   ├── commands/                   — /design.init · audit · handoff · tokens · drift · critique · /template-sync
+│   ├── commands/                   — /design.init · audit · handoff · tokens · drift · critique
 │   ├── agents/                     — design-lead · figma-analyst · handoff-author + 3 reviewers
-│   ├── hooks/git-push-guard.sh     — blocks pushes to protected branches
+│   ├── hooks/git-push-guard.sh     — blocks pushes of protected branches and tags, PR merges
 │   ├── hooks/template-sync-check.sh — session-start reminder when the template moved past the marker
-│   ├── skills/                     — local skills (empty by default)
-│   ├── settings.json               — hooks, committed
+│   ├── skills/                     — process skills (run-task, brief, review-pipeline, template-sync, ...) and one domain-<n> skill per domain spec
+│   ├── settings.json               — hooks, deny list, committed
 │   └── settings.local.json.example — allow-list, removes permission prompts
-├── specs/                          — SDD spec structure (37 specs plus templates)
+├── specs/                          — SDD spec structure (38 specs plus templates)
 │   ├── INDEX.md                    — spec map with triggers
 │   ├── LOADER.md                   — on-demand loading contract, schema v2
 │   ├── core/       (7)             — always loaded
 │   ├── domain/     (13)            — on demand, by trigger
-│   ├── workflows/  (17)            — by task mode
+│   ├── workflows/  (18)            — by task mode
 │   ├── per-epic/                   — epic template
 │   └── per-task/                   — task, component, DDR, and a11y/privacy checklist templates
 ├── drills/                         — fixed design tasks plus a rubric for regression runs of the scaffolding
@@ -136,7 +141,7 @@ Filled in by `/design.init` or `./scripts/init.sh`.
 
 Two options, chosen at init:
 
-**Obsidian vault plus symlink** (the default when a vault is found). `specs/` moves into `Projects/<PROJECT_NAME>/Specs/` and a symlink stays in the repository. Specs stay reachable from Obsidian and feed knowledge distillation, without being duplicated in git. Tasks live in `Projects/<PROJECT_NAME>/Tasks/<task-id>/`.
+**Obsidian vault plus a read-only specs copy** (the default when a vault is found). `specs/` stays in the repository; `scripts/vault-mirror.sh` copies it to `Projects/<PROJECT_NAME>/Specs/`, so specs stay reachable from Obsidian and feed knowledge distillation. Edit specs only in the repository. Tasks live in `Projects/<PROJECT_NAME>/Tasks/<task-id>/`.
 
 **Repository only.** `specs/` and `tasks/` sit in the workspace and Obsidian is not used. The onto-agent section of `core/vault-contract.spec.md` does not apply in that case.
 
@@ -169,4 +174,4 @@ After any frontmatter change:
 ./scripts/validate-specs.sh
 ```
 
-Scaffolding changes travel both ways with the template (`specs/workflows/template-sync.spec.md`). `.template-sync` records the upstream commit last reconciled against, `docs/template-sync.md` is the journal, and `/template-sync down|up` runs a reconciliation. This template's own upstream for process rules is the sibling iOS workspace template `tooszovski/ai-workspace`.
+Scaffolding changes travel both ways with the template (`specs/workflows/template-sync.spec.md`). `.template-sync` records the upstream commit last reconciled against, `docs/template-sync.md` is the journal, and the skill `template-sync` (`/template-sync down|up`) runs a reconciliation. This template's own upstream for process rules is the sibling iOS workspace template `tooszovski/ai-workspace`.
