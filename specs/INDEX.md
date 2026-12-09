@@ -20,7 +20,7 @@ schema_version: 2
 |---|---|---|
 | project | core/project.spec.md | Constitution D-01..D-14, DoD, sources of truth, three SDD levels |
 | workspace | core/workspace.spec.md | Layout, zone boundaries, Figma as an external source of truth |
-| vault-contract | core/vault-contract.spec.md | Obsidian: specs symlink, Tasks/, forbidden zones, worklog as signal |
+| vault-contract | core/vault-contract.spec.md | Obsidian: read-only specs mirror, Tasks/, forbidden zones, worklog as signal |
 | design-system | core/design-system.spec.md | DS hierarchy, canon, consuming and changing the library |
 | naming | core/naming.spec.md | Naming for pages, frames, layers, components, variables, exports |
 | git-policy | core/git-policy.spec.md | What not to commit, branches, rebase, push |
@@ -46,17 +46,18 @@ schema_version: 2
 
 **Project-specific domain specs** to add as needed: industry specifics, regulatory UI requirements, brand book, email templates, print materials, data visualization.
 
-## Workflows (by mode — 17 files)
+## Workflows (by mode — 18 files)
 
 | Name | Path | Loaded for |
 |---|---|---|
-| task-modes | workflows/task-modes.spec.md | **always_loaded** — needed for classification; explicit mode is a starting point, only a human downgrades |
-| template-sync | workflows/template-sync.spec.md | **always_loaded** — reconciliation with the template: `.template-sync` marker, session-start hook, G7 `Upstream` on every scaffolding change, journal `docs/template-sync.md` |
+| task-modes | workflows/task-modes.spec.md | quick, standard, full — classification; explicit mode is a starting point, only a human downgrades |
+| template-sync | workflows/template-sync.spec.md | quick, standard, full (plus trigger: a scaffolding change) — reconciliation with the template: `.template-sync` marker, session-start hook, G7 `Upstream` on every scaffolding change, journal `docs/template-sync.md` |
 | verify | workflows/verify.spec.md | quick, standard, full — checks before a commit and the full re-check before closing a task, DDR, or epic |
 | artifact-discipline | workflows/artifact-discipline.spec.md | quick, standard, full — checkboxes with `✅` links, immutable closed tasks and DDRs, four checks after a breakdown, session start and end protocols |
 | design-workflow | workflows/design-workflow.spec.md | quick, standard, full — steps 0-10 |
 | review-pipeline | workflows/review-pipeline.spec.md | quick, standard, full — who reviews and when |
-| decision-gates | workflows/decision-gates.spec.md | quick, standard, full — Tier 1 / Tier 2 |
+| decision-gates | workflows/decision-gates.spec.md | quick, standard, full — Tier 1 / Tier 2, the assumptions log, the only Tier 2 list |
+| reroute-limits | workflows/reroute-limits.spec.md | quick, standard, full — failed attempts and model escalation by the common rules, section 2 |
 | anti-patterns | workflows/anti-patterns.spec.md | quick, standard, full |
 | clarify | workflows/clarify.spec.md | standard, full — question batch, drift guard |
 | research | workflows/research.spec.md | standard, full — primary sources (HIG, SF Symbols, Material, WCAG) before a pre-spec or DDR: confirmed / needs verification / refuted, plus outdated claims |

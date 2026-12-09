@@ -12,6 +12,14 @@ owner: design-lead
 
 The goal is to close every uncertainty in **one batch** before work starts. Asking one at a time stretches the task and forces rework.
 
+## Order: search, assumption, question
+
+1. **Search.** Read the team threads and attached files, the project docs (`docs/`, DDRs, the requirements, the DS library and its changelog), and the primary sources they cite. If the answer is there, link the source instead of asking.
+2. **Assumption.** No answer, but the question passes the three Tier 1 conditions (`workflows/decision-gates.spec.md`): make the assumption, record it in the assumptions log (`assumptions_log` in `core/workspace.spec.md`), and tell the operator in one line.
+3. **Question.** Only what is left: the sources contradict each other, the decision cannot be reversed, or it is in another team member's zone.
+
+An assumption without a log row is the same as a silent assumption.
+
 ## What to ask
 
 Only what **changes the design** and is **absent from the sources of truth** (`core/project.spec.md §3`).
@@ -63,5 +71,5 @@ Questions and answers go into `<PER_TASK_SPEC_LOCATION>/<task-id>/spec.md`, in t
 ## Cross-refs
 
 - per-task/DESIGN-TASK-TEMPLATE.spec.md — the Clarify section
-- workflows/decision-gates.spec.md — Tier 2
+- workflows/decision-gates.spec.md — Tier 1 assumptions, the assumptions log, Tier 2
 - per-task/DDR-TEMPLATE.md — recording decisions made independently

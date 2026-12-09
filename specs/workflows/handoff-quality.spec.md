@@ -69,6 +69,7 @@ Applies when the change touches `specs/`, `.claude/`, `drills/`, `scripts/`, or 
 
 - [ ] The PR description (or, for a direct commit to the template, the journal entry) has an `Upstream` section: one line per scaffolding file labeled `generic` / `generic after generalizing` / `design-only`
 - [ ] Every `generic` line is copied into `docs/template-sync.md` "To send"
+- [ ] The change touches `specs/` and the vault mirror is in use → `scripts/vault-mirror.sh` after the merge
 
 Without the section the change is not ready. Rule and format: `workflows/template-sync.spec.md`.
 

@@ -1,7 +1,7 @@
 ---
 name: team-dispatch
 layer: workflow
-purpose: Agent roster, team size, parallel launch, model routing, the lean return contract, inbox drain and crash recovery
+purpose: Agent roster, team size, parallel launch, model levels by the common rules, the subagent return block, inbox drain and crash recovery
 applies_to:
   task_keywords: ["dispatch", "team", "agents", "parallel", "subagent"]
   loaded_for_modes: ["standard", "full"]
@@ -14,7 +14,7 @@ owner: design-lead
 
 | Agent | When it runs | What it does |
 |---|---|---|
-| `design-lead` | orchestrator, Standard/Full | runs the task, critiques, holds the gates; does not draw |
+| `design-lead` | orchestrator, Standard/Full: the main session with the skill `run-task` | runs the task, critiques, holds the gates; does not draw |
 | `figma-analyst` | when an export and breakdown are needed | pulls data through MCP, produces a structured report |
 | `handoff-author` | step 8 | writes `handoff.md` |
 | `reviewer-designsystem` | review | components, tokens, naming |
@@ -52,38 +52,32 @@ scope: <which frames belong to the task>
 
 An agent receives no specs outside the bundle. If it needs another one mid-flight, it returns `SpecsMissing`; the orchestrator decides whether to load it.
 
-## Lean return
+## Subagent return
 
-One return format **for every agent** in this workspace:
+The canon is `LOADER.md` §Subagent return. Each subagent starts its report with this block:
 
 ```
 Signal: COMPLETE | FAIL | REROUTE
-Checkpoint: <path to the file holding the detail>
-SpecsUsed: [...]
-SpecsMissing: [...]
+Checkpoint: <path of the checkpoint file>
+Blocker: none | <condition>; attempts: <n>; decision needed: <text>
+Policy risks: none | <list>
+SpecsUsed: [<files that the agent read>]
+SpecsMissing: [<files that the agent needed and did not get>]
 ```
 
-An agent does not retell its work in the reply — the detail lives in the checkpoint file. Retelling inflates the orchestrator's context with exactly what is already on disk.
+The changed files, the commands and results, the open questions and the findings go to the checkpoint file. If the brief has a `## Report` section, it decides the content after the block; the block stays first.
 
 `SpecsMissing` is feedback for the loader: triggers in `INDEX.md` get corrected from it.
 
-## Model routing
+## Model levels
 
-Two tiers: a **base model** by default and a **senior model** on signals. The project picks the concrete models. At setup the project pins a role's model with `model:` in the frontmatter of `.claude/agents/*.md`: senior for `design-lead`, base for `figma-analyst`, `handoff-author`, and the reviewers. Without the field, an agent runs on the session model. For a manual dispatch, pass `model` to the Agent tool.
+Model levels and escalation are only in the `agent_common_rules` file (`core/workspace.spec.md`), sections 1 and 2. Do not copy the level table here. The default model of an agent is the `model:` field in `.claude/agents/*.md`; the orchestrator passes a higher level with the `model` parameter of the Agent tool.
 
-| Model | When |
-|---|---|
-| **Base** (default) | tasks with complete requirements, Quick edits, exports and breakdowns, handoff writing from a final design, reviewers on small scopes |
-| **Senior**, signal 1 | design thinking: pre-spec, DDR, epic charter, a new pattern; `design-lead` |
-| **Senior**, signal 2 | the final critique of a whole epic; escalating a review loop after the third round |
-| **Senior**, signal 3 | hard diagnosis: an implementation drifts from the design and nobody knows why, contradictory requirements |
-| **Senior**, signal 4 | the automatic-Full zones in `workflows/task-modes.spec.md`: public DS components, semantic variables, a new interaction pattern, critical flows (onboarding, payment, authentication), product-wide changes |
-| **Senior**, signal 5 | repeated failure: the base model failed the task twice |
-| **Senior**, signal 6 | large uncertainty in the requirements |
-
-- Signal 4 lifts **design and review** to the senior model. Building an approved design into a handoff stays on the base model.
-- An agent does not switch models itself. Hitting signal 3, 5, or 6, it writes `needs escalation to the senior model: <reason>` in its report, and the orchestrator re-dispatches.
-- A switch to the senior model is recorded with its reason in the task's agent-log (`workflows/agent-log.spec.md`).
+- Design thinking (pre-spec, DDR, epic charter, a new pattern), the final critique of an epic and the automatic-Full zones of `workflows/task-modes.spec.md` start with a level 4 analysis; level 3 or lower builds the approved design into a handoff.
+- A subagent does not change its model. It names the blocker; the orchestrator decides.
+- A change of level is recorded with its reason in the task's agent-log (`workflows/agent-log.spec.md`).
+- Failed attempts are counted by `workflows/reroute-limits.spec.md`.
+- At most 3 subagents run at the same time; one task per run; after delivery the orchestrator stops and reports to the operator (`CLAUDE.md`, Operator-present rule).
 
 ## Operational rules
 

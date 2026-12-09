@@ -15,15 +15,40 @@ owner: design-lead
 ├── CLAUDE.md              — bootstrap, not committed in a derived workspace
 ├── README.md
 ├── .mcp.json              — Figma MCP (gitignored, from .mcp.json.example)
-├── .claude/               — agents, commands, settings
+├── .claude/               — agents, skills, commands, hooks, settings
+├── docs/                  — template-sync journal, assumptions log
 ├── scripts/
-├── specs/                 — symlink to vault Projects/<PROJECT_NAME>/Specs/ (or a plain folder)
+├── specs/                 — tracked folder; the vault holds a read-only copy (scripts/vault-mirror.sh)
 ├── exports/               — generated tokens and assets (gitignored)
 │   ├── tokens/
 │   └── assets/
 ├── code/                  — optional symlink to <CODE_REPO_PATH> (read-only)
 └── bootstrap/             — REQUIREMENTS plus worked examples
 ```
+
+## Branches and workspace keys
+
+```yaml
+code_base_branch: main
+per_task_spec_location: <PER_TASK_SPEC_LOCATION>
+release_branch: main
+assumptions_log: docs/assumptions.md
+agent_common_rules: ~/git/agent-memory/rules/agent-common-rules.md
+second_vendor_allowed: yes
+pr_merge_check: none
+pr_merge_method: merge
+```
+
+- `code_base_branch` is the single base of this repository: feature branches start from `origin/<code_base_branch>`, every diff and review is taken against it, and every change ends as a PR into it. In git-policy terms it is `<INTEGRATION_BRANCH>`.
+- `release_branch` is `<RELEASE_BRANCH>` of `core/git-policy.spec.md`. In this template both keys hold `main`; `/design.init` and `scripts/init.sh` rewrite both lines with the project values.
+- `.claude/hooks/git-push-guard.sh` reads `code_base_branch` and `release_branch` and adds them to the protected branches (`main`, `master`, `develop` by default). The hook test is `scripts/test-push-guard.sh`.
+- `per_task_spec_location` is the folder of per-task artifacts; `scripts/vault-mirror.sh` derives the vault `Specs/` folder from it.
+- `agent_common_rules` is the common agent rules file (model levels, escalation, briefs); when it contradicts the template specs, it wins.
+- `second_vendor_allowed: yes` lets a brief go to the second vendor (Codex) through `scripts/brief-run.sh`. The operator set it on 2026-12-09; with `no`, cross-vendor calls do not run.
+- `pr_merge_check: none` means a human merges every PR and the hook blocks `gh pr merge` (`core/git-policy.spec.md`). `pr_merge_method` is the only merge flag the hook lets through when a merge check is set.
+- `assumptions_log` is the assumptions journal (`workflows/decision-gates.spec.md`).
+
+Keep the line format: key, colon, value without quotes. The hook and the scripts read these lines.
 
 ## Boundaries
 
@@ -61,6 +86,6 @@ Claude Code starts from the workspace root. Paths in specs are relative to that 
 ## Cross-refs
 
 - core/vault-contract.spec.md — what lives in Obsidian
-- core/git-policy.spec.md — what not to commit
+- core/git-policy.spec.md — what not to commit, branches, PR merge
 - domain/figma-structure.spec.md — how the Figma file is organized
 - workflows/drift-check.spec.md — working with `code/`

@@ -27,7 +27,7 @@ Reviewers do not start until `/design.audit` is clean of CRITICALs: they should 
 | **Standard** | in parallel: `reviewer-designsystem` + `reviewer-a11y` + `reviewer-ux-copy` |
 | **Full** | the same plus `design-lead` critique per `workflows/critique.spec.md` plus a separate pass over DS changes (`workflows/versioning.spec.md`) |
 
-Standard and Full reviewers are launched in **one message** with several `Agent` calls — they are independent and must not wait on each other.
+Standard and Full reviewers are launched in **one message** with several `Agent` calls — they are independent and must not wait on each other. At most 3 run at the same time. A new CRITICAL finding is a failed attempt of the author model (`workflows/reroute-limits.spec.md`).
 
 ## Zones of responsibility
 
@@ -85,11 +85,13 @@ An `unanswered` lead question is not a finding by itself; the reviewer decides w
 ```
 Signal: COMPLETE | FAIL | REROUTE
 Checkpoint: <PER_TASK_SPEC_LOCATION>/<task-id>/critique.md
-Findings: <N critical, M important, K minor>
-Questions: <the four lines above>
+Blocker: none | <condition>; attempts: <n>; decision needed: <text>
+Policy risks: none | <list>
 SpecsUsed: [...]
 SpecsMissing: [...]
 ```
+
+The findings count (`N critical, M important, K minor`) and the `Questions:` block go to the checkpoint file, not into the return block (`LOADER.md` §Subagent return).
 
 ## Cross-refs
 

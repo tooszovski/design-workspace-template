@@ -1,7 +1,7 @@
 ---
 name: vault-contract
 layer: core
-purpose: Contract with the Obsidian vault and the onto agent — specs symlink, Tasks/, forbidden zones, worklog as signal
+purpose: Contract with the Obsidian vault and the onto agent — specs mirror, Tasks/, forbidden zones, worklog as signal
 always_loaded: true
 owner: design-lead
 ---
@@ -10,23 +10,23 @@ owner: design-lead
 
 Applies when init selected Obsidian for artifact storage. If the repository-only mode was chosen, this file reduces to a single fact — `<PER_TASK_SPEC_LOCATION>` sits inside the workspace — and the section about the onto agent does not apply.
 
-## The symlink pattern
+## The specs mirror
 
 ```
-workspace/specs  →  <VAULT>/Projects/<PROJECT_NAME>/Specs/
+workspace/specs  →  scripts/vault-mirror.sh  →  <VAULT>/Projects/<PROJECT_NAME>/Specs/  (read only, _MIRROR.md marker)
 ```
 
-- Specs physically live in the vault so they are reachable from Obsidian and feed knowledge distillation.
-- A symlink stays in the workspace, so every `specs/...` path in specs and prompts keeps working unchanged.
-- `/specs` is added to `.gitignore` — specs are not duplicated in git.
-- **Do not "move specs back" into the repository.** If the symlink breaks, repair the symlink; do not copy the files.
+- `specs/` is a tracked folder of this repository. Change specs only here, through a PR.
+- `scripts/vault-mirror.sh` copies `specs/` into the vault in one direction and deletes extra files there. An edit in the vault copy is overwritten. Run it after the merge of a PR that touches `specs/` and after a template sync down.
+- The copy keeps the specs reachable from Obsidian and feeds knowledge distillation.
+- A workspace with a `specs` symlink into the vault moves the specs back into the repository by part A of `.claude/skills/template-sync/migrations/2026-12-09-skills.md`.
 
 ## Project layout in the vault
 
 ```
 <VAULT>/Projects/<PROJECT_NAME>/
 ├── Requirements/       — incoming requirements (humans write, the agent reads)
-├── Specs/              — target of the specs/ symlink
+├── Specs/              — read-only copy of specs/, written by scripts/vault-mirror.sh
 ├── Tasks/              — <PER_TASK_SPEC_LOCATION>: one folder per task
 │   └── <PROJECT_PREFIX>-NNN/
 │       ├── spec.md
@@ -42,7 +42,8 @@ Two independent agent loops share the vault. This table is duplicated in the wor
 
 | Zone | Who writes | Design agent's role |
 |---|---|---|
-| `Projects/<P>/Specs/`, `Projects/<P>/Tasks/` | design agent | its own zone |
+| `Projects/<P>/Specs/` | the script `vault-mirror.sh` | read only |
+| `Projects/<P>/Tasks/` | design agent | its own zone (full path) |
 | `Projects/<P>/Requirements/` | human / product | read only |
 | `onto/`, `sources/`, `ontology.yaml`, `.ontovault/` | onto agent | **never touch** |
 | The rest of the vault | human | read only |

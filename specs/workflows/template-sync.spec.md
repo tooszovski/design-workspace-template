@@ -2,7 +2,6 @@
 name: template-sync
 layer: workflow
 purpose: Two-way reconciliation of the scaffolding with its template — down (template → workspace) by marker and hook, up (workspace → template) through gate G7 on every change to the scaffolding
-always_loaded: true
 applies_to:
   loaded_for_modes: ["quick", "standard", "full"]
   paths: ["specs/**", ".claude/**", "drills/**", "scripts/**", "CLAUDE.md", ".template-sync", "docs/template-sync.md"]
@@ -14,7 +13,7 @@ owner: design-lead
 
 The scaffolding drifts. Some edits made in a workspace are generic and belong in the template; some edits to the template belong in every workspace. This rule makes both flows mandatory and checkable.
 
-Scaffolding = `specs/`, `.claude/` (agents, commands, hooks, `settings.json`), `drills/`, `scripts/`, `CLAUDE.md`. Designs, exports, and task artifacts are not scaffolding.
+Scaffolding = `specs/`, `.claude/` (agents, skills, commands, hooks, `settings.json`), `drills/`, `scripts/`, `CLAUDE.md`. Designs, exports, and task artifacts are not scaffolding.
 
 ## Who is upstream
 
@@ -41,15 +40,16 @@ Committed. Updated only as the result of a down reconciliation.
 
 ## Down: upstream → here
 
-**When.** The `.claude/hooks/template-sync-check.sh` hook prints a reminder at session start when upstream (`template/master` or `template/main`, or the local clone in `$TEMPLATE_DIR`) has moved past the marker's `sha`, or when the marker is older than 14 days. The reminder does not block work. Reconcile with `/template-sync down` at least every two weeks and before starting each epic.
+**When.** The `.claude/hooks/template-sync-check.sh` hook prints a reminder at session start when upstream (`template/master` or `template/main`, or the local clone in `$TEMPLATE_DIR`) has moved past the marker's `sha`, or when the marker is older than 14 days. When the remote `template` exists, the hook starts a background `git fetch template` without a password prompt (`BatchMode`); the updated head is visible from the next session start. The reminder does not block work. Reconcile with the skill `template-sync` (`/template-sync down`) at least every two weeks and before starting each epic.
 
 **How.**
 
 1. `git fetch template`.
-2. `git diff <marker sha>..template/<branch> -- specs .claude drills scripts CLAUDE.md README.md`.
+2. `git diff --name-status -M <marker sha>..template/<branch> -- specs .claude drills scripts CLAUDE.md README.md bootstrap`, then the diff of each file.
+2a. Do the migration notes in `.claude/skills/template-sync/migrations/` of upstream that are newer than the marker date, before the other files. A note also names deleted paths outside this diff and paths absent in the workspace.
 3. For each changed file, one of three: **take** as is, **adapt** (what was replaced and why), **reject** (reason: code-only, conflicts with the Constitution, a local rule is already more precise).
-4. One line per file in `docs/template-sync.md`, section "Down". Move the marker to the upstream head.
-5. `./scripts/validate-specs.sh` reports 0 errors. If `core/` or `workflows/` changed, run one task from `drills/typical-tasks.md` per `drills/README.md`.
+4. One line per file in `docs/template-sync.md`, section "Down". On a full re-sync, one line per directory is permitted when the decision is the same for all of its files. Move the marker to the upstream head. If the journal or the marker is absent, create it with the formats in "Journal" and "Marker".
+5. `./scripts/validate-specs.sh` reports 0 errors and `./scripts/validate-skills.sh` exits 0. If `specs/` changed and the vault mirror is in use, run `scripts/vault-mirror.sh`. If `core/` or `workflows/` changed, run one task from `drills/typical-tasks.md` per `drills/README.md`; a drill that needs a Figma file the workspace does not have yet is skipped with a journal line.
 6. One commit or PR: `docs: sync with template <short sha>`.
 
 ## Up: here → upstream (gate G7)

@@ -1,6 +1,6 @@
 ---
 name: loader
-purpose: Contract for on-demand spec loading by the orchestrator and agents, plus the frontmatter schema
+purpose: Load model of specs and skills, the frontmatter schema, the subagent return block
 schema_version: 2
 ---
 
@@ -8,14 +8,22 @@ schema_version: 2
 
 **Goal:** shrink each agent's context budget and eliminate divergent readings of the same requirements.
 
-## Bootstrap
+## Load model
 
-Every agent in this workspace reads:
+| Layer | What | Who gets it |
+|---|---|---|
+| 1. Always loaded | `CLAUDE.md` only. No `@` imports. | Each Claude session and each Claude subagent. |
+| 2. Skill list | The `description` of each skill in `.claude/skills/`. | The main session. |
+| 3. On demand | A skill body names the spec files to read. A brief names the input files. An agent file names its own reading list. | The actor of the step. |
 
-1. `CLAUDE.md` — the slim bootstrap, which points at INDEX and LOADER.
-2. `specs/INDEX.md` — the trigger map.
-3. Every `specs/core/*.spec.md` — **always loaded**.
-4. Every `specs/**/*.spec.md` marked `always_loaded: true`, regardless of layer.
+A brief that lists input files wins over this file (the `agent_common_rules` file, section 3).
+
+`always_loaded: true` means: the rule binds in each mode, `CLAUDE.md` holds its one-line digest, and the actor reads the full file before the related action. It does not start a load. The per-task bundle below is what the orchestrator gives to a subagent; nobody reads all of `specs/` before work.
+
+## Roles
+
+- **Design Lead**: the main session with the skill `run-task`.
+- **Figma Analyst, Handoff Author, reviewers**: the agents in `.claude/agents/`.
 
 ## Frontmatter schema (schema_version: 2)
 
@@ -34,7 +42,7 @@ Templates in `per-task/` and `per-epic/` follow a separate schema — instead of
 
 | Field | Required when | Values |
 |---|---|---|
-| `always_loaded` | `core/*` and any spec that always loads | `true` |
+| `always_loaded` | `core/*` only | `true` |
 | `applies_to` | `domain/*` and `workflows/*` | object — see below |
 
 ### `applies_to` sub-fields
@@ -114,16 +122,23 @@ scope: <the task's frames>
 
 An agent receives **no** specs outside the bundle. If it needs another one mid-flight, it signals `REROUTE` with `SpecsMissing`; the orchestrator decides.
 
-## Subagent output contract (lean return) — canonical
+## Subagent return
 
-One format for every agent in this workspace:
+One block for all subagents:
 
 ```
 Signal: COMPLETE | FAIL | REROUTE
-Checkpoint: <path to the file holding the detail>
-SpecsUsed: [specs that were loaded]
-SpecsMissing: [specs that turned out to be needed but were not loaded]
+Checkpoint: <path of the checkpoint file>
+Blocker: none | <condition>; attempts: <n>; decision needed: <text>
+Policy risks: none | <list>
+SpecsUsed: [<files that the agent read>]
+SpecsMissing: [<files that the agent needed and did not get>]
 ```
+
+The checkpoint file holds the changed files, the commands and results, the open questions and the findings. If the brief has a `## Report` section, that section decides the content after the block. The block stays first.
+
+- **Reviewer questions.** The `Questions:` block of a reviewer goes to the checkpoint file with the findings. The return block does not get more lines for it.
+- **Long report on explicit request.** The subagent writes it **after** the block, with one empty line between them. The block stays first and complete.
 
 `SpecsUsed` is for audit. `SpecsMissing` is loader feedback: triggers in `INDEX.md` and in the specs themselves get corrected from it.
 
@@ -137,6 +152,8 @@ A reference to another spec is a path relative to `specs/`:
 Integrity check: `grep -rE '\.spec\.md' specs/`.
 
 ## Validation
+
+### `scripts/validate-specs.sh`
 
 ```bash
 ./scripts/validate-specs.sh
@@ -160,3 +177,16 @@ At **warn** level (printed, exit code unchanged):
 `./scripts/validate-specs.sh --keywords <spec.md>` is not a check but a loader dry run on keywords: it prints the domain specs that fire for the task and the matched words.
 
 Run it after any frontmatter change, after adding or renaming a spec, and before handing a task spec over.
+
+### `scripts/validate-skills.sh`
+
+Error level (one `FAIL:` line for each violation, exit 1):
+
+- Each `.claude/skills/*/SKILL.md` has front matter with `name` equal to the directory name and a `description` that is not empty; each description is 400 bytes or fewer, the sum is 9,000 bytes or fewer.
+- `CLAUDE.md` is 12,000 bytes or fewer.
+- Each `specs/domain/<n>.spec.md` has a skill `domain-<n>` that names the spec path; each `domain-<n>` skill has its spec.
+- Each `specs/`, `scripts/` or `.claude/` path in skills and agents exists (files in `migrations/` are skipped). A missing `specs/domain/*.spec.md` path outside a `domain-<n>` skill prints `WARN:` only.
+- No Cyrillic in skill and agent files outside the `description:` line; no `<UPPER_CASE>` placeholder in `.claude/skills/` and `.claude/agents/` (except `brief-template.md` and `migrations/`).
+- Each agent file except `README.md` has a `model:` line in the front matter.
+
+A skill directory named in `scripts/validate-skills.exempt` is skipped. Run it after each change in `.claude/skills/`, `.claude/agents/` or `CLAUDE.md`.

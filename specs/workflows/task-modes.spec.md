@@ -2,7 +2,6 @@
 name: task-modes
 layer: workflow
 purpose: Classifying a design task as Quick/Standard/Full, criteria, explicit mode versus escalation, who may downgrade
-always_loaded: true
 applies_to:
   task_keywords: ["mode", "quick", "standard", "full", "escalate", "escalation", "downgrade"]
   loaded_for_modes: ["quick", "standard", "full"]
@@ -61,15 +60,9 @@ Escalation needs no human confirmation. A downgrade does: an agent never lowers 
 | Standard | coverage matrix mandatory, states contract 4a/4b/4c |
 | Full | the same plus described transitions between states |
 
-## Specs loaded per mode
+## Specs read per step
 
-See `LOADER.md`.
-
-| Mode | Workflows |
-|---|---|
-| Quick | task-modes, design-workflow, review-pipeline, decision-gates, anti-patterns |
-| Standard | plus clarify, critique, handoff-quality, drift-check, team-dispatch, agent-log (plus versioning if the DS is touched) |
-| Full | plus checkpoint, versioning |
+Which specs are read at which step: the step table of the skill `run-task` (`.claude/skills/run-task/SKILL.md`).
 
 ## Cross-refs
 
