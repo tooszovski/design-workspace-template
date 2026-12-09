@@ -1,8 +1,6 @@
 # CLAUDE.md
 
-Bootstrap document for Claude Code and every subagent working in this design workspace.
-
-All detailed rules live in `specs/` (an SDD spec structure). This file is the entry point, not the source of truth.
+Entry point for Claude Code and each subagent in this design workspace. The rules are in `specs/`. This file is not the source of truth.
 
 ## Project
 
@@ -16,108 +14,52 @@ All detailed rules live in `specs/` (an SDD spec structure). This file is the en
 - Accessibility baseline: WCAG `<WCAG_LEVEL>`
 - Product interface language: `<DEV_LANGUAGE>`
 
-Constitution (D-01..D-14) lives in `specs/core/project.spec.md §1`.
+Constitution D-01..D-14: `specs/core/project.spec.md` §1.
 
-## First run
+## Layout
 
-If files still contain `<UPPER_CASE>` placeholders, the workspace is not configured. Run:
-
-```
-/design.init
-```
-
-Claude will run the interview (through AskUserQuestion), substitute the values, remove unused modules, and clean up `specs/INDEX.md`. The shell alternative, without Claude Code, is `./scripts/init.sh`.
-
-Verify with: `grep -rE '<[A-Z_]+>' specs/ CLAUDE.md README.md` — it should return nothing.
-
-## Workspace layout
-
-- Claude Code runs from the workspace root.
-- Orchestration files (CLAUDE.md, `.claude/`, `specs/`) live here.
+- Claude Code starts in the workspace root. Orchestration files (`CLAUDE.md`, `.claude/`, `specs/`) live here.
 - Design source lives **in Figma**, not in the repository. Only specs, tokens, and exported assets are stored locally.
-- `specs/` is a **symlink** to the Obsidian vault at `Projects/<PROJECT_NAME>/Specs/` (when init selected a vault). Specs live in the vault and are excluded from the git workspace repository (`/specs` in `.gitignore`). Every `specs/...` path resolves through the symlink — do not "move them back" into the repository.
-- `./code` is an optional symlink to the implementation repository, needed only for drift checks and token export. Absent by default.
-- `./exports` holds generated tokens and assets (gitignored unless decided otherwise).
+- `specs/` is a tracked directory of this repository. Change specs only here, through a PR. The vault has a read-only copy (`scripts/vault-mirror.sh`).
+- Per-task artifacts are in the folder `per_task_spec_location` (`specs/core/workspace.spec.md`), `<task-id>/` inside it.
+- `./code` is an optional symlink to the implementation repository, only for drift checks and token export. `./exports` holds generated tokens and assets.
 
-See `specs/core/workspace.spec.md`.
-
-## The vault and the onto agent (zones of responsibility)
-
-Two independent agent loops share the Obsidian vault: **you** (the workspace agent, designing against `specs/`) and the **onto agent** (the ontological knowledge layer, running against the vault's own CLAUDE.md). Neither reads the other's bootstrap, so the zone table is duplicated in both canons and **changes only in lockstep**:
+Zones in the Obsidian vault. The vault `CLAUDE.md` (onto-vault) has the same table; change both tables together:
 
 | Zone | Who writes | Your role |
 |---|---|---|
-| `Projects/<P>/Specs/`, `Projects/<P>/Tasks/` | you | your zone (through the symlink or a full path) |
+| `Projects/<P>/Specs/` | the script `vault-mirror.sh` | read only |
+| `Projects/<P>/Tasks/` | you | your zone (full path) |
 | `Projects/<P>/Requirements/` | human / product team | read only |
 | `onto/`, `sources/`, `ontology.yaml`, `.ontovault/` | onto agent | **never touch** |
 
-**A task counts as finished on the final `worklog.md` entry** (`— DONE: ...`) — that is the distillation trigger for the onto agent. Links to vault artifacts always use the full vault-relative path (`[[Projects/<P>/Tasks/<task-id>/worklog.md]]`), never a basename.
+- A task is complete when its `worklog.md` has the final line `— DONE: <result>`. This line starts the onto agent.
+- Link to a vault artifact with the full vault path (`[[Projects/<P>/Tasks/<task-id>/worklog.md]]`), not the base name.
 
-The full contract is in `specs/core/vault-contract.spec.md`.
+Full contract: `specs/core/vault-contract.spec.md`.
 
-## SDD spec structure
+## Precedence
 
-```
-specs/
-├── INDEX.md           — map of every spec with its triggers
-├── LOADER.md          — on-demand loading contract (schema v2)
-├── core/              — always loaded
-│   ├── project.spec.md         — Constitution D-01..D-14, DoD, sources of truth
-│   ├── workspace.spec.md       — layout, Figma as source of truth
-│   ├── vault-contract.spec.md  — contract with the Obsidian vault and the onto agent
-│   ├── design-system.spec.md   — DS hierarchy, what counts as canonical
-│   ├── naming.spec.md          — naming for layers, components, variables, frames
-│   ├── git-policy.spec.md      — what not to commit, branches
-│   └── commits.spec.md         — Conventional Commits, author, language
-├── domain/            — on demand, by trigger
-│   └── figma-structure, components, variables, color, typography, layout,
-│       states, accessibility, prototyping, ux-writing, tokens-export,
-│       handoff, assets
-├── workflows/         — by mode
-│   └── task-modes, template-sync, verify, artifact-discipline, design-workflow,
-│       clarify, research, critique, review-pipeline, handoff-quality, drift-check,
-│       decision-gates, versioning, team-dispatch, agent-log, checkpoint, anti-patterns
-├── per-epic/
-│   └── EPIC-TEMPLATE.md        — design epic (SDD level 2)
-└── per-task/
-    ├── DESIGN-TASK-TEMPLATE.spec.md — task pre-spec (problem, AC, guardrails, DoR)
-    ├── QUICK-TEMPLATE.spec.md       — thin spec for Quick mode
-    ├── COMPONENT-TEMPLATE.md        — DS component specification
-    ├── DDR-TEMPLATE.md              — Design Decision Record
-    └── A11Y-PRIVACY-CHECKLIST.md    — per-screen accessibility and privacy checklist
-```
+- The file `agent_common_rules` (`specs/core/workspace.spec.md`) wins over this file and over `specs/` when they contradict.
+- If a brief lists input files, the brief wins: read only those files and the files that they name as required (common rules, section 3).
+- If there is no brief, use the load rules below.
 
-**A worked example:** `bootstrap/examples/` holds an end-to-end mock feature with every artifact.
+## Load rules
 
-## Loading rules
+Skills in `.claude/skills/` start by their description. A skill names the spec files to read. Do not read all of `specs/`.
 
-**Every subagent must:**
+| Before this action | Read this file |
+|---|---|
+| commit | `specs/core/commits.spec.md`, `specs/workflows/verify.spec.md` |
+| branch, push, PR | `specs/core/git-policy.spec.md`, `specs/core/workspace.spec.md` |
+| any Figma read | `specs/core/design-system.spec.md`, `specs/core/naming.spec.md` and the matching `domain-*` skill |
+| write to the vault | `specs/core/vault-contract.spec.md` |
+| a new design task | skill `run-task` |
+| a brief | skill `brief` |
 
-1. Read `specs/INDEX.md` to see what is available.
-2. Read **every `specs/core/*.spec.md`** — always loaded (the Constitution included, in `project.spec.md §1`).
-3. Load matching `specs/domain/*.spec.md` by task scope (figma_nodes / surfaces / task_keywords / attachments).
-4. Load matching `specs/workflows/*.spec.md` by mode (Quick / Standard / Full).
+Map of all specs: `specs/INDEX.md`. Loader contract: `specs/LOADER.md`. Templates: `specs/per-task/README.md`, epics `specs/per-epic/EPIC-TEMPLATE.md`. Worked example: `bootstrap/examples/`.
 
-See `specs/LOADER.md` for the full contract.
-
-## Task entry point
-
-For a **large epic** (more than one screen, or a new section), start from `specs/per-epic/EPIC-TEMPLATE.md`.
-
-For a new task:
-
-1. **Mode detection** — `specs/workflows/task-modes.spec.md`.
-2. **Design workflow** (Standard/Full) — `specs/workflows/design-workflow.spec.md`, including the states contract 4a/4b/4c (`specs/workflows/handoff-quality.spec.md`).
-3. **Pre-spec** — create it from the matching template:
-   - Standard / Full → `specs/per-task/DESIGN-TASK-TEMPLATE.spec.md`
-   - Quick → `specs/per-task/QUICK-TEMPLATE.spec.md`
-   - A new DS component → `specs/per-task/COMPONENT-TEMPLATE.md`
-   - A contested decision to record → `specs/per-task/DDR-TEMPLATE.md`
-   - The task leans on a platform pattern, system component, or symbol the product does not use yet, or the brief asserts platform behavior → first `research.md` per `specs/workflows/research.spec.md`.
-   - The screen shows personal, financial, health, or credential data, or introduces a new interactive pattern → `a11y-privacy.md` per `specs/per-task/A11Y-PRIVACY-CHECKLIST.md`.
-4. **Where per-task artifacts live** — `<PER_TASK_SPEC_LOCATION>/<task-id>/`, see `specs/core/project.spec.md §5`.
-
-## Slash commands
+Commands:
 
 | Command | What it does |
 |---|---|
@@ -127,48 +69,46 @@ For a new task:
 | `/design.tokens` | Figma variables → tokens JSON, plus platform export |
 | `/design.drift` | compare the implementation in `./code` against the design |
 | `/design.critique` | design critique: hierarchy, states, accessibility, copy |
-| `/template-sync` | reconcile the scaffolding with its template: `down`, `up`, or `all` |
+| `/template-sync` | skill: reconcile the scaffolding with its template: `down`, `up`, or `all` |
 
-## Hard rules (always applied)
+## Hard rules
 
-These live in core and are **always** active, regardless of mode and domain:
+- **Figma is the only source of truth for visuals.** Local `.md` files describe the design but never replace it: `specs/core/workspace.spec.md`.
+- **Never change anything in Figma without explicit human permission.** Claude is read-only in Figma; writes happen only through manual steps in the handoff: `specs/core/design-system.spec.md`.
+- **No hardcoded values** where a variable or style exists: `specs/domain/variables.spec.md`.
+- **Naming follows the contract**: `specs/core/naming.spec.md`.
+- **Every state is mandatory** before handoff: `specs/domain/states.spec.md`.
+- **WCAG `<WCAG_LEVEL>` is the floor**, not an aspiration: `specs/domain/accessibility.spec.md`.
+- **Conventional Commits (terse, no body), no AI mentions**: `specs/core/commits.spec.md`.
+- **Never commit:** `CLAUDE.md`, `*-plan.md`, `.md` instructions, exported PNG mockups, `.figma-cache/`: `specs/core/git-policy.spec.md`.
+- **Push only feature branches.** One base for diffs and PRs, `origin/<code_base_branch>`; no local merge; a human merges. The hook `.claude/hooks/git-push-guard.sh` blocks protected refs; server branch protection is the real barrier: `specs/core/git-policy.spec.md`.
+- **`[x]` only after the check, with a `✅` link; delivered tasks and accepted DDRs are immutable**: `specs/workflows/artifact-discipline.spec.md`, checks in `specs/workflows/verify.spec.md`.
+- **Forbidden vault zones** (`onto/`, `sources/`, `ontology.yaml`): `specs/core/vault-contract.spec.md`.
+- **Search first, then an assumption, then a question.** Record each assumption in `assumptions_log` (default `docs/assumptions.md`) and tell the operator: `specs/workflows/clarify.spec.md`, `specs/workflows/decision-gates.spec.md`.
+- **The scaffolding syncs with its template both ways.** A change touching `specs/`, `.claude/`, `drills/`, `scripts/`, `CLAUDE.md` carries an `Upstream` section (G7); skill `template-sync`, marker `.template-sync`: `specs/workflows/template-sync.spec.md`.
 
-- **Figma is the only source of truth for visuals.** Local `.md` files describe the design but never replace it — `specs/core/workspace.spec.md`
-- **Never change anything in Figma without explicit human permission** — Claude is read-only in Figma by default; writes happen only through manual steps described in the handoff — `specs/core/design-system.spec.md`
-- **No hardcoded values** where a variable or style exists — `specs/domain/variables.spec.md`
-- **Naming follows the contract** — `specs/core/naming.spec.md`
-- **Every state is mandatory** before handoff — `specs/domain/states.spec.md`
-- **WCAG `<WCAG_LEVEL>` is the floor**, not an aspiration — `specs/domain/accessibility.spec.md`
-- **Conventional Commits (terse, no body), no AI mentions** — `specs/core/commits.spec.md`
-- **Never commit:** CLAUDE.md, `*-plan.md`, `.md` instructions, exported PNG mockups, `.figma-cache/` — `specs/core/git-policy.spec.md`
-- **`[x]` only after the check, with a `✅` link; delivered tasks and accepted DDRs are immutable** — `specs/workflows/artifact-discipline.spec.md`, checks in `specs/workflows/verify.spec.md`
-- **The scaffolding syncs with its template both ways** — a change touching `specs/`, `.claude/`, `drills/`, `scripts/`, `CLAUDE.md` carries an `Upstream` section (G7); down-sync by the `.template-sync` marker and the session-start hook reminder, command `/template-sync` — `specs/workflows/template-sync.spec.md`
+## Stop conditions
 
-## Stop conditions (Tier 2 — hard stop)
+- The Tier 2 list is in `specs/workflows/decision-gates.spec.md` only. In this workspace it includes: a clarify that search and Tier 1 do not close, a design-direction choice, any CRITICAL finding (DS_VIOLATION / A11Y / DESIGN_DRIFT), a change to a public DS component, a scope violation, a reroute limit, a required write to Figma, another team member's zone.
+- A brief can mark Tier 2 conditions as not applicable. A condition that the brief does not name stops you; name the condition.
+- Do not report `incomplete` without a named blocker.
 
-See `specs/workflows/decision-gates.spec.md`:
+## Operator-present rule
 
-- Clarify needed (a product question the requirements do not answer)
-- A choice between several valid design directions is required
-- Any CRITICAL finding (DS_VIOLATION / A11Y / DESIGN_DRIFT)
-- A change to a public DS component (breaking change for consumers)
-- Scope violation (edits outside the declared frames)
-- Reroute limit reached
-- A write to Figma is required (Claude is read-only)
+1. The task pipeline runs only in an interactive session with the operator present.
+2. No start from cron, a LaunchAgent, a watcher or a `claude -p` loop on a Pro or Max subscription. An unattended run needs a Console API key.
+3. One run does one task. After delivery the agent stops and reports. The next task starts only after an operator message.
+4. At most 3 subagents run at the same time.
+5. On a usage limit the agent gives the same brief to the other vendor at the same level, or stops. It does not change the Claude account.
+6. Project material goes to a second vendor only if `second_vendor_allowed: yes` in `specs/core/workspace.spec.md`.
 
-## Memory and auto-memory
+## Setup
 
-The system memory loader, when enabled in Claude Code, loads automatically. Memory complements this workspace's specifics; it does not replace them.
-
-## Template provenance
-
-This workspace was built from the `design-workspace-template`. After cloning:
+This workspace comes from the `design-workspace-template`; its process rules come from the sibling template `tooszovski/ai-workspace`. If files still contain `<UPPER_CASE>` placeholders, the workspace is not configured:
 
 1. Run `./scripts/setup-tools.sh` (checks Claude Code and node, wires up Figma MCP).
-2. Run `/design.init` in Claude Code (or `./scripts/init.sh`).
-3. Open `specs/core/project.spec.md` — review §1 Constitution (D-01..D-14), §2 DoD, §3 sources of truth.
-4. Open `specs/core/design-system.spec.md` — reconcile the DS hierarchy with the real file.
-5. Open `specs/domain/*` — tune scales, variable collections, and breakpoints to the real project.
-6. Optionally copy `.claude/settings.local.json.example` → `.claude/settings.local.json`.
-7. Open the workspace `README.md` — it holds the step-by-step guide and the full placeholder table.
-8. Point the `template` remote at this template (`git remote add template git@github.com:tooszovski/design-workspace-template.git`), write `.template-sync` (`sha=<template commit> date=<today>`), and start `docs/template-sync.md` per `specs/workflows/template-sync.spec.md`.
+2. Run `/design.init` in Claude Code (or `./scripts/init.sh`). Check with `./scripts/validate-specs.sh` and `./scripts/validate-skills.sh`.
+3. Review `specs/core/project.spec.md` (Constitution, DoD, sources of truth), `specs/core/design-system.spec.md` and `specs/domain/*` against the real project.
+4. Point the `template` remote at `git@github.com:tooszovski/design-workspace-template.git`, write `.template-sync` (`sha=<template commit> date=<today>`), and start `docs/template-sync.md` per `specs/workflows/template-sync.spec.md`.
+
+Step-by-step guide and the full placeholder table: `README.md`.
