@@ -198,12 +198,16 @@ read -r confirm
 # ─── Applying ────────────────────────────────────────────────────────────────
 section "Applying"
 
-FILES_LIST=$(find "$WORKSPACE_DIR" \
-    \( -name ".git" -o -name "node_modules" -o -name ".figma-cache" \) -prune -o \
-    -type f \( -name "*.md" -o -name "*.json" -o -name "*.yml" -o -name "*.yaml" -o -name "*.sh" -o -name ".gitignore" \) \
-    ! -path "*/scripts/init.sh" \
-    ! -path "*/scripts/setup-tools.sh" \
-    -print)
+list_files() {
+    find -L "$WORKSPACE_DIR" \
+        \( -path "$WORKSPACE_DIR/code" -o -name ".git" -o -name "node_modules" -o -name ".figma-cache" \) -prune -o \
+        -type f \( -name "*.md" -o -name "*.json" -o -name "*.yml" -o -name "*.yaml" -o -name "*.sh" -o -name ".gitignore" \) \
+        ! -path "*/scripts/init.sh" \
+        ! -path "*/scripts/setup-tools.sh" \
+        ! -path "*/scripts/test-*.sh" \
+        ! -path "*/migrations/*" \
+        -print0
+}
 
 declare -a REPLACEMENTS=(
     "<PROJECT_NAME>=$PROJECT_NAME"
@@ -236,12 +240,13 @@ declare -a REPLACEMENTS=(
 
 count_total=0; count_files=0
 
-while IFS= read -r file; do
+while IFS= read -r -d '' file; do
     [[ -f "$file" ]] || continue
     file_changed=0
     for kv in "${REPLACEMENTS[@]}"; do
         key="${kv%%=*}"; value="${kv#*=}"
-        before=$(grep -c -F "$key" "$file" 2>/dev/null || echo 0)
+        before=$(grep -c -F -- "$key" "$file" 2>/dev/null || true)
+        before=${before:-0}
         if (( before > 0 )); then
             esc_key=$(printf '%s' "$key" | sed -e 's/[]\/$*.^[]/\\&/g')
             esc_value=$(printf '%s' "$value" | sed -e 's/[\/&]/\\&/g')
@@ -249,8 +254,14 @@ while IFS= read -r file; do
             count_total=$((count_total + before)); file_changed=1
         fi
     done
-    (( file_changed > 0 )) && { count_files=$((count_files + 1)); ok "${file#$WORKSPACE_DIR/}"; }
-done <<< "$FILES_LIST"
+    (( file_changed > 0 )) && { count_files=$((count_files + 1)); ok "${file#"$WORKSPACE_DIR"/}"; }
+done < <(list_files)
+
+WS_SPEC="$WORKSPACE_DIR/specs/core/workspace.spec.md"
+if [[ -f "$WS_SPEC" ]]; then
+    sed -i '' -E "s|^code_base_branch:.*|code_base_branch: ${INTEGRATION_BRANCH}|; s|^release_branch:.*|release_branch: ${RELEASE_BRANCH}|" "$WS_SPEC"
+    ok "specs/core/workspace.spec.md: code_base_branch, release_branch"
+fi
 
 note "Files changed: $count_files, replacements: $count_total"
 
@@ -266,22 +277,17 @@ if [[ -n "$OBSIDIAN_PROJECT_DIR" ]]; then
     fi
 
     SPECS_VAULT_DIR="$OBSIDIAN_PROJECT_DIR/Specs"
-    if [[ -d "$WORKSPACE_DIR/specs" && ! -L "$WORKSPACE_DIR/specs" ]]; then
-        section "Obsidian — move specs/ into the vault (symlink pattern)"
-        printf "    ${C_YELLOW}?${C_OFF} Move it to %s and leave a symlink? [Y/n]: " "${SPECS_VAULT_DIR/#$HOME/~}"
-        read -r mv_specs
-        if [[ ! "$mv_specs" =~ ^[Nn]$ ]]; then
-            if [[ -e "$SPECS_VAULT_DIR" ]]; then
-                printf "    ${C_YELLOW}!${C_OFF} %s already exists — move skipped\n" "${SPECS_VAULT_DIR/#$HOME/~}"
+    if [[ -L "$WORKSPACE_DIR/specs" ]]; then
+        printf "    ${C_YELLOW}!${C_OFF} specs/ is a symlink; move the specs into the repository by .claude/skills/template-sync/migrations/2026-12-09-skills.md\n"
+    elif [[ -d "$WORKSPACE_DIR/specs" ]]; then
+        section "Obsidian — read-only copy of specs/ in the vault"
+        printf "    ${C_YELLOW}?${C_OFF} Create a read-only copy of specs/ in the vault (%s)? [Y/n]: " "${SPECS_VAULT_DIR/#$HOME/~}"
+        read -r mirror_specs
+        if [[ ! "$mirror_specs" =~ ^[Nn]$ ]]; then
+            if "$WORKSPACE_DIR/scripts/vault-mirror.sh" "$SPECS_VAULT_DIR"; then
+                ok "specs/ copied to ${SPECS_VAULT_DIR/#$HOME/~}"
             else
-                mkdir -p "$OBSIDIAN_PROJECT_DIR"
-                mv "$WORKSPACE_DIR/specs" "$SPECS_VAULT_DIR"
-                ln -s "$SPECS_VAULT_DIR" "$WORKSPACE_DIR/specs"
-                ok "specs/ → ${SPECS_VAULT_DIR/#$HOME/~}"
-                if ! grep -qx "/specs" "$WORKSPACE_DIR/.gitignore" 2>/dev/null; then
-                    printf '\n/specs\n' >> "$WORKSPACE_DIR/.gitignore"
-                    ok "/specs added to .gitignore"
-                fi
+                printf "    ${C_YELLOW}!${C_OFF} vault-mirror.sh failed; check by hand\n"
             fi
         fi
     fi

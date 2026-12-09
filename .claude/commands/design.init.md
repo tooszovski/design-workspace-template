@@ -92,7 +92,7 @@ ls -d ~/Nextcloud-classic/*/ 2>/dev/null
 
 | Option | Offer first when |
 |---|---|
-| Obsidian vault plus symlink | a vault was found |
+| Obsidian vault plus a read-only specs copy | a vault was found |
 | Repository only | no vault was found |
 
 If Obsidian is chosen: one vault means take it; several means let them pick; none means ask for the path.
@@ -128,13 +128,14 @@ Show the full token → value table and ask for confirmation in a single questio
 1. **Token substitution** across every `*.md`, `*.json`, `*.sh`, `*.yml` in `specs/`, `.claude/`, `bootstrap/`, `scripts/`, plus `CLAUDE.md` and `README.md`.
    - Replace whole `<UPPER_CASE>` tokens only, never substrings.
    - An empty value: drop the line carrying the token when it becomes meaningless; otherwise leave the token and note it in the report.
+   - Write `<INTEGRATION_BRANCH>` and `<RELEASE_BRANCH>` into the lines `code_base_branch:` and `release_branch:` of `specs/core/workspace.spec.md`; these lines hold the template's own branch, not a token.
+   - Do not substitute in `scripts/test-*.sh` and in `.claude/skills/template-sync/migrations/`.
 2. **Remove disabled modules** — spec, command, and agent files plus the lines in `INDEX.md`, `CLAUDE.md`, and `LOADER.md`.
 3. **Breakpoints** — write the table in `domain/layout.spec.md` for the chosen `<PLATFORMS>`.
 4. **Spacing scale** — write the values into `domain/variables.spec.md`.
 5. **Obsidian** (if chosen):
    - `mkdir -p` for `Requirements`, `Tasks`, `Agent Logs`
-   - move `specs/` into `<VAULT>/Projects/<PROJECT_NAME>/Specs/` and leave a symlink
-   - append `/specs` to `.gitignore`
+   - run `scripts/vault-mirror.sh <VAULT>/Projects/<PROJECT_NAME>/Specs`: a read-only copy; `specs/` stays in the repository
 6. **The `./code` symlink** (if `<CODE_REPO_PATH>` was set).
 7. **MCP** — copy `.mcp.json.example` → `.mcp.json` if it is missing; remind them about the Figma token.
 8. **settings.local.json** — copy from the `.example` if it is missing.
