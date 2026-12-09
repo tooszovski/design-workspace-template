@@ -1,16 +1,14 @@
 {
-  "_comment": "Copy to .claude/settings.local.json (gitignored) and adapt. Removes most permission prompts. Do not commit settings.local.json.",
+  "_comment": "Copy to .claude/settings.local.json (gitignored) and adapt. Removes most permission prompts. Do not commit settings.local.json. Deny rules live in .claude/settings.json and apply to everyone; do not move them here.",
   "permissions": {
     "allow": [
       "mcp__figma__get_figma_data",
       "mcp__figma__download_figma_images",
       "Bash(ls:*)",
       "Bash(pwd)",
-      "Bash(cat:*)",
       "Bash(head:*)",
       "Bash(tail:*)",
       "Bash(file:*)",
-      "Bash(find:*)",
       "Bash(grep:*)",
       "Bash(rg:*)",
       "Bash(jq:*)",
@@ -21,7 +19,9 @@
       "Bash(git log:*)",
       "Bash(git diff:*)",
       "Bash(git show:*)",
-      "Bash(git branch:*)",
+      "Bash(git branch --show-current)",
+      "Bash(git branch --list:*)",
+      "Bash(git branch -a)",
       "Bash(git remote -v)",
       "Bash(git rev-parse:*)",
       "Bash(git config user.name)",
@@ -32,15 +32,7 @@
       "Bash(svgo:*)",
       "Bash(claude --version)",
       "Bash(claude mcp:*)",
-      "WebSearch",
-      "Read(//Users/**)"
-    ],
-    "deny": [
-      "Bash(rm -rf:*)",
-      "Bash(git push --force:*)",
-      "Bash(git push -f:*)",
-      "Bash(git reset --hard:*)",
-      "Bash(git clean -fd:*)"
+      "WebSearch"
     ]
   }
 }

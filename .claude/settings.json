@@ -1,5 +1,38 @@
 {
-  "_comment": "Committed to the repository. SessionStart reminds about template reconciliation (specs/workflows/template-sync.spec.md). The push-guard hook blocks pushes to the integration and release branches — see specs/core/git-policy.spec.md. Personal settings and the allow-list live in .claude/settings.local.json (gitignored).",
+  "_comment": "Committed to the repository. permissions.deny closes secrets (.env, certificates/, ~/.ssh, Keychain) and destructive commands for everyone. SessionStart reminds about template reconciliation (specs/workflows/template-sync.spec.md). The push-guard hook blocks pushes of protected branches and tags and PR merges (a safety net; the real barrier is server branch protection), see specs/core/git-policy.spec.md. Personal settings and the allow-list live in .claude/settings.local.json (gitignored).",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
+      "Read(**/certificates/**)",
+      "Edit(**/certificates/**)",
+      "Read(**/*.p12)",
+      "Read(**/*.p8)",
+      "Read(**/*.mobileprovision)",
+      "Read(~/.ssh/**)",
+      "Edit(~/.ssh/**)",
+      "Read(~/Library/Keychains/**)",
+      "Bash(security find-generic-password:*)",
+      "Bash(security find-internet-password:*)",
+      "Bash(security dump-keychain:*)",
+      "Bash(security export:*)",
+      "Bash(rm -rf:*)",
+      "Bash(rm -fr:*)",
+      "Bash(rm -Rf:*)",
+      "Bash(rm -r -f:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean -fd:*)",
+      "Bash(git clean -fdx:*)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {

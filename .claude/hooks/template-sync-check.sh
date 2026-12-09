@@ -11,6 +11,11 @@ fi
 sha=$(sed -n 's/^sha=\([0-9a-f]\{40\}\).*/\1/p' "$M" | head -1)
 day=$(sed -n 's/.*date=\([0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\).*/\1/p' "$M" | head -1)
 
+if git remote get-url template >/dev/null 2>&1; then
+  ( GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=5" \
+      git fetch -q template >/dev/null 2>&1 & )
+fi
+
 head=""
 for b in master main; do
   if git rev-parse -q --verify "refs/remotes/template/$b" >/dev/null 2>&1; then
