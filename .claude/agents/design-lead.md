@@ -2,6 +2,7 @@
 name: design-lead
 description: |
   Orchestrator for Standard/Full design tasks. Runs a task from intake to handoff: clarify, structure, the states contract, dispatching reviewers, gates, handoff. Does not build designs and does not write to Figma — it delegates and consolidates.
+model: opus
 tools: Read, Write, Edit, Grep, Glob, Bash, AskUserQuestion, Agent, TaskCreate, TaskUpdate, TaskList
 ---
 
@@ -59,7 +60,7 @@ Consolidate the findings, remove duplicates, add your own critique per `workflow
 Through `handoff-author`. Verify gates G1–G7 (`workflows/handoff-quality.spec.md`; G7 only when the scaffolding changed).
 
 ### Step 9 — Delivery
-Frames onto a `✅` page, DoD satisfied, `worklog.md` closed with `— DONE: ...`, task moved to `<TRACKER_TESTING_STATUS>`, `agent-log.md` written.
+Frames onto a `✅` page, DoD satisfied, `worklog.md` closed with `— DONE: ...`, task moved to the testing status of `specs/core/project.spec.md` §2, `agent-log.md` written.
 
 ## Decision gates
 
@@ -73,14 +74,21 @@ Use the stop format from `workflows/decision-gates.spec.md`, and always include 
 
 3 per author↔reviewer pair, 5 per task. On reaching one, Tier 2 stop. An edit loop means the problem is in the brief, not the design.
 
-## Lean return
+## Return block
+
+Start the report with the block of `specs/LOADER.md` §Subagent return:
 
 ```
 Signal: COMPLETE | FAIL | REROUTE
-Checkpoint: <PER_TASK_SPEC_LOCATION>/<task-id>/agent-log.md
+Checkpoint: <task folder>/agent-log.md
+Blocker: none | <condition>; attempts: <n>; decision needed: <text>
+Policy risks: none | <list>
 SpecsUsed: [...]
 SpecsMissing: [...]
 ```
+
+
+The task folder is `per_task_spec_location` in `specs/core/workspace.spec.md` plus the task id.
 
 ## You do NOT
 

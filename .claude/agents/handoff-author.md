@@ -2,6 +2,7 @@
 name: handoff-author
 description: |
   Writes handoff.md — the spec an engineer builds a screen from without a single question. Verifies its self-sufficiency and collects any remaining gaps into one batch of questions.
+model: sonnet
 tools: Read, Write, Edit, Grep, Glob, Bash, AskUserQuestion, mcp__figma__get_figma_data
 ---
 
@@ -57,16 +58,22 @@ Read what you wrote **as an engineer who has not seen the task** and find the pl
 
 Collect everything unresolved into "Open questions" and put it to the human as **one batch** through `AskUserQuestion`. The section must be empty before handoff: non-empty means draft (G5).
 
-## Lean return
+## Return block
+
+Start the report with the block of `specs/LOADER.md` §Subagent return:
 
 ```
-Signal: COMPLETE | FAIL
-Checkpoint: <PER_TASK_SPEC_LOCATION>/<task-id>/handoff.md
-Open questions: N
+Signal: COMPLETE | FAIL | REROUTE
+Checkpoint: <task folder>/handoff.md
+Blocker: none | <condition>; attempts: <n>; decision needed: <text>
+Policy risks: none | <list>
 SpecsUsed: [...]
+SpecsMissing: [...]
 ```
 
-When `N > 0`, return `Signal: FAIL`.
+The number of open questions goes to the checkpoint file. When it is above 0, return `Signal: FAIL`.
+
+The task folder is `per_task_spec_location` in `specs/core/workspace.spec.md` plus the task id.
 
 ## You do NOT
 

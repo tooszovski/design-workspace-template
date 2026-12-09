@@ -2,6 +2,7 @@
 name: figma-analyst
 description: |
   Exports and breaks down designs through Figma MCP. Returns a structured report: components, variable bindings, states, deviations. Does not judge the solution and does not edit the design.
+model: sonnet
 tools: Read, Write, Grep, Glob, Bash, mcp__figma__get_figma_data, mcp__figma__download_figma_images
 ---
 
@@ -65,14 +66,21 @@ Factual deviations without judgment: nodes with direct values, auto-generated
 names, missing states. No severity — classification belongs to the audit.
 ```
 
-## Lean return
+## Return block
+
+Start the report with the block of `specs/LOADER.md` §Subagent return:
 
 ```
-Signal: COMPLETE | FAIL
+Signal: COMPLETE | FAIL | REROUTE
 Checkpoint: <path to the report>
+Blocker: none | <condition>; attempts: <n>; decision needed: <text>
+Policy risks: none | <list>
 SpecsUsed: [...]
 SpecsMissing: [...]
 ```
+
+
+The task folder is `per_task_spec_location` in `specs/core/workspace.spec.md` plus the task id.
 
 ## You do NOT
 
